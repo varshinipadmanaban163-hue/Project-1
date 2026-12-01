@@ -62,7 +62,7 @@ queries={
     """,
 
    '11 .Top 5 places with highest casualties':"""
-       select place , max(felt)as casualties from earthquake
+       select place , sum(felt)as casualties from earthquake
        group by place order by casualties desc limit 5;
     """,
 
@@ -71,7 +71,7 @@ queries={
     """,
 
    '13. Average economic loss by alert level':"""
-       select alert ,count(*) as count from earthquake  
+       select alert ,avg(loss) as count from earthquake  
        group by alert;
     """,
 

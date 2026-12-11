@@ -13,13 +13,16 @@ queries={
 
 
    '1.TOP 10 Strongest earthquake':"""
-       select * from earthquake 
+       select id,time,place,country,mag,magType,depth_km from earthquake 
        order by mag desc limit 10;
     """,
 
    '2 .TOP 10 Deepest earthquake':"""
-       select * from earthquake 
-       order by depth_km desc limit 10;
+        SELECT id, time, place, country, mag, depth_km
+        FROM earthquake
+        WHERE depth_km IS NOT NULL
+        ORDER BY depth_km DESC
+        LIMIT 10;
     """,
 
    '3 .shallow earthquakes< 50 km and mag>7.5':"""
@@ -32,32 +35,32 @@ queries={
     """,
 
    '5 .Average magnitude  per magnitude type':"""
-        select magType ,avg(mag) as avg_of_mag 
-        from earthquake group by magType;
+        select magType ,round(avg(mag),2) as avg_of_mag 
+        from earthquake group by magType order by avg_of_mag desc;
     """,
 
    '6.Year with most earthquakes':"""
-       select YEAR(time) , count(*)  as count from earthquake
+       select YEAR(time) as eq_year, count(*) as count from earthquake
        group by YEAR(time) order by count desc limit 1;
     """,
 
    '7 .Month with most earthquakes':"""
-       select MONTH(time) , count(*)  as count from earthquake
-       group by MONTH(time) order by count desc limit 1;
+       select MONTH(time) as month_num, monthname(time) as month_name, count(*)  as count from earthquake
+       group by MONTH(time) , month_name order by count desc limit 1;
     """,
 
    '8 .Day of week  with most earthquakes':"""
-       select DAYNAME(time) , count(*)  as count from earthquake
+       select DAYNAME(time) as day_name, count(*)  as count from earthquake
        group by DAYNAME(time) order by count desc limit 1;
     """,
  
    '9 .Count of earthquake per hour of Day':"""
-       select  HOUR(time) ,count(*) as count from earthquake
+       select  HOUR(time) as eq_hour,count(*) as count from earthquake
        group by HOUR(time) order by count ;
     """,
 
    '10 .Most active reporting network':"""
-       select net, count(*)  as count from earthquake
+       select netas reporting_network , count(*)  as count from earthquake
        group by net order by count desc limit 1;
     """,
 
@@ -71,24 +74,24 @@ queries={
     """,
 
    '13. Average economic loss by alert level':"""
-       select alert ,avg(loss) as count from earthquake  
-       group by alert;
+       select alert ,round(avg(loss),2)as avg_loss ,count(*) as count from earthquake  
+       group by alert, order  by avg_loss desc;
     """,
 
 
    '14 .Count of reviewed vs automatic earthquakes':"""
         select status ,count(status) as status_count
-        from earthquake group by status;
+        from earthquake group by status order by status_count desc;
      """,
 
    '15 .Count of earthquake by type':"""
        select type, count(type) as type_count 
-       from earthquake group by type;
+       from earthquake group by type order by type_count desc;
     """,
 
    '16 .Number of earthquake by data type':"""
        select types, count(types)as number_of_eq 
-       from earthquake group by types;
+       from earthquake group by types order by number_of_eq desc;
     """,
 
    '17.Average RMS and gap per continent':"""
@@ -96,24 +99,24 @@ queries={
     """,
 
    '18 .Events with high station coverage':"""
-        select nst ,place , country from earthquake
+        select id , time , nst ,place , country from earthquake
         where nst> 50 order by nst desc;
     """,
 
 
    '19 .Number of tsunami triggered per Year':"""
-        select tsunami, count(tsunami)as tsunmai_triggered 
-        from earthquake group by tsunami;
+        select year(time) as eq_year , count(*) as tsunami_events where tsunami =1
+        from earthquake group by year(time) , order by eq_year;
     """,
 
    '20 .count earthquake by alert level':"""
        select alert ,count(*) as count from earthquake  
-       group by alert;
+       group by alert order by count desc;
     """,
 
 
    '21.Top 5 countries  with highest average magnitude':"""
-       select country , avg(mag) as avg_magnitude from earthquake
+       select country ,count(*) as eq_count ,round(avg(mag),2) as avg_magnitude from earthquake
        group by country order by avg_magnitude desc limit 5;
     """,
 
@@ -131,14 +134,14 @@ queries={
    '24 .Top 3 seismically active region ':"""
        select place , count(*) as frequency ,avg(mag) as avg_mag,
        (count(*) * avg(mag)) as seismic_activity from earthquake
-       group by place order by seismic_activity desc limit 3;
+       group by place order by frequency desc limit 3;
     """,
 
 
    '25 .Average depth_km within latitude +5 or -5 for each countries':"""
-       select country , avg(depth_km) from earthquake
+       select country , round(avg(depth_km),2) as avg_depth from earthquake
        where latitude between -5 and 5 
-       group by country;
+       group by country order by avg_depth desc;
     """,
 
 
